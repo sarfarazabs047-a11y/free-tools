@@ -1,0 +1,653 @@
+---
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f7f8fc" />
+		<meta
+			name="description"
+			content="A simple, free word and character counter. Check your text instantly, right in your browser."
+		/>
+		<meta name="generator" content={Astro.generator} />
+		<title>FreeTools — Word &amp; Character Counter</title>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+	</head>
+	<body>
+		<header class="site-header">
+			<a class="brand" href="/" aria-label="FreeTools home">
+				<span class="brand-mark" aria-hidden="true">F</span>
+				<span>free<span class="brand-accent">tools</span></span>
+			</a>
+			<span class="header-note"><span class="status-dot"></span> Free, fast, and private</span>
+		</header>
+
+		<main>
+			<section class="hero" aria-labelledby="page-title">
+				<p class="eyebrow"><span aria-hidden="true">✳</span> YOUR EVERYDAY WRITING TOOL</p>
+				<h1 id="page-title">Words matter.<br /><span>Count every one.</span></h1>
+				<p class="hero-copy">
+					A little clarity goes a long way. Get an instant word and character count as you write —
+					no sign-up, no fuss.
+				</p>
+			</section>
+
+			<section class="counter-card" aria-label="Word and character counter">
+				<div class="card-topline">
+					<div>
+						<h2>Your text</h2>
+						<p class="card-hint">Start typing or paste your text below</p>
+					</div>
+					<span class="live-badge"><span class="status-dot"></span> LIVE COUNT</span>
+				</div>
+
+				<label class="sr-only" for="text-input">Text to count</label>
+				<textarea
+					id="text-input"
+					placeholder="The best ideas often start with a single word..."
+					spellcheck="true"
+				></textarea>
+
+				<div class="stats" aria-live="polite" aria-atomic="true">
+					<div class="stat">
+						<span class="stat-icon word-icon" aria-hidden="true">Aa</span>
+						<div><span class="stat-value" id="word-count">0</span><span class="stat-label">Words</span></div>
+					</div>
+					<div class="stat-divider" aria-hidden="true"></div>
+					<div class="stat">
+						<span class="stat-icon char-icon" aria-hidden="true">#</span>
+						<div>
+							<span class="stat-value" id="character-count">0</span>
+							<span class="stat-label">Characters</span>
+						</div>
+					</div>
+					<div class="stat-divider" aria-hidden="true"></div>
+					<div class="stat">
+						<span class="stat-icon no-space-icon" aria-hidden="true">↔</span>
+						<div>
+							<span class="stat-value" id="no-space-count">0</span>
+							<span class="stat-label">Characters (no spaces)</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="card-footer">
+					<p class="privacy-note"><span aria-hidden="true">◇</span> Your text stays in your browser.</p>
+					<div class="actions">
+						<button class="button button-quiet" id="clear-button" type="button">Clear text</button>
+						<button class="button button-primary" id="copy-button" type="button">
+							<svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+								<rect x="7" y="6" width="9" height="11" rx="2" />
+								<path d="M13 6V4.8A1.8 1.8 0 0 0 11.2 3H5.8A1.8 1.8 0 0 0 4 4.8v7.4A1.8 1.8 0 0 0 5.8 14H7" />
+							</svg>
+							Copy text
+						</button>
+					</div>
+				</div>
+				<p class="sr-only" id="action-status" role="status"></p>
+			</section>
+
+			<section class="why-section" aria-label="About this tool">
+				<div class="why-item">
+					<span class="why-icon" aria-hidden="true">⚡</span>
+					<div><h3>Instant results</h3><p>Your counts update as you type.</p></div>
+				</div>
+				<div class="why-item">
+					<span class="why-icon privacy-icon" aria-hidden="true">◈</span>
+					<div><h3>Private by design</h3><p>Your words never leave this page.</p></div>
+				</div>
+				<div class="why-item">
+					<span class="why-icon" aria-hidden="true">♡</span>
+					<div><h3>Always free</h3><p>Useful tools, without the extras.</p></div>
+				</div>
+			</section>
+		</main>
+
+		<footer>Made for the words you put out into the world. <span>© {year} FreeTools</span></footer>
+
+		<script>
+			const textInput = document.querySelector<HTMLTextAreaElement>('#text-input');
+			const wordCount = document.querySelector<HTMLElement>('#word-count');
+			const characterCount = document.querySelector<HTMLElement>('#character-count');
+			const noSpaceCount = document.querySelector<HTMLElement>('#no-space-count');
+			const clearButton = document.querySelector<HTMLButtonElement>('#clear-button');
+			const copyButton = document.querySelector<HTMLButtonElement>('#copy-button');
+			const actionStatus = document.querySelector<HTMLElement>('#action-status');
+
+			if (
+				!textInput ||
+				!wordCount ||
+				!characterCount ||
+				!noSpaceCount ||
+				!clearButton ||
+				!copyButton ||
+				!actionStatus
+			) {
+				throw new Error('Word counter could not find a required page element.');
+			}
+
+			const updateCounts = () => {
+				const text = textInput.value;
+				const trimmedText = text.trim();
+				const words = trimmedText ? trimmedText.split(/\s+/u).length : 0;
+
+				wordCount.textContent = words.toLocaleString();
+				characterCount.textContent = Array.from(text).length.toLocaleString();
+				noSpaceCount.textContent = Array.from(text.replace(/\s/gu, '')).length.toLocaleString();
+			};
+
+			textInput.addEventListener('input', updateCounts);
+
+			clearButton.addEventListener('click', () => {
+				textInput.value = '';
+				updateCounts();
+				actionStatus.textContent = 'Text cleared.';
+				textInput.focus();
+			});
+
+			copyButton.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(textInput.value);
+					actionStatus.textContent = 'Text copied to clipboard.';
+				} catch {
+					actionStatus.textContent = 'Could not copy text. Check your browser clipboard permissions.';
+				}
+			});
+		</script>
+	</body>
+</html>
+
+<style>
+	:root {
+		font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		color: #20233a;
+		background: #f7f8fc;
+		font-synthesis: none;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		font-optical-sizing: auto;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	body {
+		min-width: 320px;
+		margin: 0;
+	}
+
+	.site-header {
+		width: min(1120px, calc(100% - 48px));
+		height: 82px;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1px solid #e9eaf1;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		color: #22243a;
+		font-size: 19px;
+		font-weight: 750;
+		letter-spacing: -0.8px;
+		text-decoration: none;
+	}
+
+	.brand-mark {
+		display: grid;
+		width: 32px;
+		height: 32px;
+		place-items: center;
+		border-radius: 10px;
+		color: white;
+		background: #6658e8;
+		font-size: 17px;
+	}
+
+	.brand-accent {
+		color: #6658e8;
+	}
+
+	.header-note,
+	.live-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: #73778d;
+		font-size: 12px;
+		font-weight: 550;
+	}
+
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #42bb83;
+		box-shadow: 0 0 0 3px #42bb831c;
+	}
+
+	main {
+		width: min(824px, calc(100% - 40px));
+		margin: 0 auto;
+	}
+
+	.hero {
+		padding: 68px 0 37px;
+		text-align: center;
+	}
+
+	.eyebrow {
+		margin: 0 0 17px;
+		color: #6658e8;
+		font-size: 10px;
+		font-weight: 750;
+		letter-spacing: 1.55px;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(40px, 7vw, 58px);
+		font-weight: 760;
+		letter-spacing: -3.2px;
+		line-height: 1.08;
+	}
+
+	h1 span {
+		color: #6658e8;
+	}
+
+	.hero-copy {
+		max-width: 490px;
+		margin: 18px auto 0;
+		color: #777b91;
+		font-size: 15px;
+		line-height: 1.7;
+	}
+
+	.counter-card {
+		padding: 25px 27px 19px;
+		border: 1px solid #e8e9f1;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 12px 40px #20233a0a, 0 2px 6px #20233a05;
+	}
+
+	.card-topline {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		margin-bottom: 18px;
+	}
+
+	.card-topline h2 {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: -0.25px;
+	}
+
+	.card-hint {
+		margin: 4px 0 0;
+		color: #9699aa;
+		font-size: 12px;
+	}
+
+	.live-badge {
+		gap: 7px;
+		padding: 7px 10px;
+		border: 1px solid #e8f4ed;
+		border-radius: 20px;
+		color: #4b9e70;
+		background: #f6fbf7;
+		font-size: 9px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+	}
+
+	.live-badge .status-dot {
+		width: 6px;
+		height: 6px;
+	}
+
+	textarea {
+		display: block;
+		width: 100%;
+		min-height: 190px;
+		padding: 16px 17px;
+		resize: vertical;
+		border: 1px solid #e8e9f1;
+		border-radius: 10px;
+		outline: none;
+		color: #33364c;
+		background: #fcfcfe;
+		font: inherit;
+		font-size: 14px;
+		line-height: 1.65;
+		transition: border-color 150ms ease, box-shadow 150ms ease;
+	}
+
+	textarea::placeholder {
+		color: #b1b3c1;
+	}
+
+	textarea:focus-visible {
+		border-color: #8c82ef;
+		box-shadow: 0 0 0 3px #6658e81a;
+	}
+
+	.stats {
+		display: grid;
+		grid-template-columns: 1fr 1px 1fr 1px 1.3fr;
+		align-items: center;
+		gap: 22px;
+		padding: 20px 4px;
+		border-bottom: 1px solid #eff0f5;
+	}
+
+	.stat {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	.stat-icon {
+		display: grid;
+		flex: 0 0 36px;
+		width: 36px;
+		height: 36px;
+		place-items: center;
+		border-radius: 10px;
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.word-icon {
+		color: #6658e8;
+		background: #f0efff;
+	}
+
+	.char-icon {
+		color: #de8b38;
+		background: #fff5e9;
+	}
+
+	.no-space-icon {
+		color: #39a881;
+		background: #eaf8f2;
+		font-size: 19px;
+	}
+
+	.stat-value,
+	.stat-label {
+		display: block;
+		white-space: nowrap;
+	}
+
+	.stat-value {
+		font-size: 21px;
+		font-weight: 730;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.7px;
+		line-height: 1.2;
+	}
+
+	.stat-label {
+		margin-top: 3px;
+		color: #85899c;
+		font-size: 11px;
+	}
+
+	.stat-divider {
+		width: 1px;
+		height: 35px;
+		background: #ececf2;
+	}
+
+	.card-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 16px;
+	}
+
+	.privacy-note {
+		margin: 0;
+		color: #9093a4;
+		font-size: 11px;
+	}
+
+	.privacy-note span {
+		margin-right: 4px;
+		color: #6658e8;
+		font-size: 14px;
+	}
+
+	.actions {
+		display: flex;
+		gap: 9px;
+	}
+
+	.button {
+		display: inline-flex;
+		min-height: 37px;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		padding: 0 13px;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		cursor: pointer;
+		font: inherit;
+		font-size: 11px;
+		font-weight: 650;
+		transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+	}
+
+	.button:active {
+		transform: translateY(1px);
+	}
+
+	.button:focus-visible {
+		outline: 3px solid #6658e83b;
+		outline-offset: 2px;
+	}
+
+	.button-quiet {
+		border-color: #e8e9f1;
+		color: #666a7e;
+		background: #fff;
+	}
+
+	.button-quiet:hover {
+		background: #f8f8fc;
+		border-color: #d7d8e5;
+	}
+
+	.button-primary {
+		color: white;
+		background: #6658e8;
+	}
+
+	.button-primary:hover {
+		background: #5649d4;
+	}
+
+	.button svg {
+		width: 15px;
+		height: 15px;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.5;
+	}
+
+	.why-section {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 22px;
+		padding: 37px 5px 48px;
+	}
+
+	.why-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 11px;
+	}
+
+	.why-icon {
+		display: grid;
+		flex: 0 0 32px;
+		width: 32px;
+		height: 32px;
+		place-items: center;
+		border-radius: 9px;
+		color: #6658e8;
+		background: #efeeff;
+		font-size: 15px;
+	}
+
+	.privacy-icon {
+		color: #35a984;
+		background: #eaf8f2;
+	}
+
+	.why-item h3 {
+		margin: 1px 0 4px;
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.why-item p {
+		margin: 0;
+		color: #898da0;
+		font-size: 11px;
+		line-height: 1.5;
+	}
+
+	footer {
+		display: flex;
+		justify-content: center;
+		gap: 7px;
+		padding: 19px 20px 25px;
+		border-top: 1px solid #e9eaf1;
+		color: #999cad;
+		font-size: 10px;
+	}
+
+	footer span {
+		color: #b1b3c0;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (max-width: 620px) {
+		.site-header {
+			width: calc(100% - 36px);
+			height: 68px;
+		}
+
+		main {
+			width: calc(100% - 32px);
+		}
+
+		.hero {
+			padding: 51px 0 29px;
+		}
+
+		h1 {
+			letter-spacing: -2.4px;
+		}
+
+		.hero-copy {
+			font-size: 14px;
+		}
+
+		.counter-card {
+			padding: 20px 17px 16px;
+		}
+
+		.stats {
+			grid-template-columns: 1fr 1px 1fr;
+			gap: 12px;
+			padding: 17px 0;
+		}
+
+		.stat:last-child {
+			grid-column: 1 / -1;
+			padding-top: 3px;
+		}
+
+		.stat-divider:nth-of-type(4) {
+			display: none;
+		}
+
+		.card-footer {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 13px;
+		}
+
+		.actions {
+			width: 100%;
+		}
+
+		.button {
+			flex: 1;
+		}
+
+		.why-section {
+			grid-template-columns: 1fr;
+			gap: 18px;
+			padding: 29px 5px 36px;
+		}
+	}
+
+	@media (max-width: 380px) {
+		.header-note {
+			font-size: 10px;
+		}
+
+		.stats {
+			gap: 9px;
+		}
+
+		.stat {
+			gap: 8px;
+		}
+
+		.stat-icon {
+			flex-basis: 31px;
+			width: 31px;
+			height: 31px;
+		}
+
+		.stat-value {
+			font-size: 18px;
+		}
+
+		.stat-label {
+			font-size: 10px;
+		}
+	}
+</style>
